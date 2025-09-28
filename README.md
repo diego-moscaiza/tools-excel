@@ -1,18 +1,20 @@
+# 📊 Excel Pro Apps con GUI
 
-# 📊 Divisor de Excel con GUI
-
-Aplicación en Python con Tkinter que divide un archivo Excel en múltiples partes con un número de filas definido por el usuario.
+Aplicación en Python con Tkinter que ofrece funcionalidades para combinar, convertir y dividir archivos Excel y CSV.
 
 ## ✅ Características
 
 - Interfaz gráfica amigable.
+- Funcionalidades:
+  - **Combinar Excel**: Une múltiples archivos Excel en uno solo.
+  - **Convertir CSV ↔ Excel**: Convierte entre formatos CSV y Excel.
+  - **Dividir Excel**: Separa un archivo Excel en múltiples partes con un número de filas definido por el usuario.
 - Mantiene los encabezados en todos los archivos divididos.
-- Soporta archivos `.xlsx`.
+- Soporta archivos `.xlsx` y `.csv`.
 - Permite elegir la cantidad de filas por archivo.
 - Campo opcional para personalizar el sufijo (`_{n}` por defecto).
-- Barra de progreso durante el proceso.
-- Mensaje final con estadísticas claras (cantidad de archivos y filas en el último archivo).
-- Nombres de salida basados en el archivo original (`Archivo.xlsx` → `Archivo_1.xlsx`, `Archivo_2.xlsx`...).
+- Barra de progreso durante los procesos.
+- Mensajes finales con estadísticas claras.
 
 ## 🚀 Instalación
 
@@ -57,14 +59,15 @@ openpyxl
 Ejecutar la aplicación:
 
 ```sh
-python divisor_excel.py
+python excel-pro-app.py
 ```
 
-1. Selecciona el archivo Excel.
-2. Ingresa la cantidad de filas por archivo (sin contar encabezado).
-3. (Opcional) Activa el campo de sufijo y personalízalo (`_Parte{n}`, `_Div{n}`, etc.).
-4. Selecciona la carpeta de destino.
-5. Espera a que finalice el proceso con la barra de progreso.
+1. Selecciona la funcionalidad deseada:
+   - **Combinar Excel**: Une múltiples archivos Excel.
+   - **Convertir CSV ↔ Excel**: Convierte entre formatos CSV y Excel.
+   - **Dividir Excel**: Separa un archivo Excel en múltiples partes.
+2. Sigue las instrucciones específicas de cada funcionalidad.
+3. Espera a que finalice el proceso con la barra de progreso.
 
 ## 📦 Generar ejecutable en Windows
 
@@ -77,7 +80,7 @@ pip install pyinstaller
 Generar el ejecutable:
 
 ```sh
-pyinstaller --onefile --windowed divisor_excel.py
+pyinstaller --onefile --windowed excel-pro-app.py
 ```
 
 - `--onefile` → empaqueta todo en un solo `.exe`.
@@ -86,7 +89,7 @@ pyinstaller --onefile --windowed divisor_excel.py
 El ejecutable estará en:
 
 ```
-dist/divisor_excel.exe
+dist/excel-pro-app.exe
 ```
 
 Ese archivo lo puedes llevar a cualquier PC con Windows.
