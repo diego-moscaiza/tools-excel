@@ -1,0 +1,118 @@
+# Importaciones principales
+import tkinter as tk
+import importlib
+from watchdog.observers import Observer
+from watchdog.events import FileSystemEventHandler
+
+# Importar los módulos de cada app desde la estructura de paquetes
+from app.combinar_excel import combinar_excel
+from app.conversor_excel_csv import conversor_excel_csv
+from app.divisor_excel import divisor_excel
+
+
+class AppUnificada(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Excel Pro Apps - Unificada")
+        self.geometry("900x600")
+        self.minsize(800, 500)
+        self.configure(bg="#f8f9fa")
+
+        self.sidebar = tk.Frame(self, width=180, bg="#343a40")
+        self.sidebar.pack(side="left", fill="y")
+        self.main_area = tk.Frame(self, bg="#fff")
+        self.main_area.pack(side="right", fill="both", expand=True)
+
+        # Título de la barra lateral
+        tk.Label(
+            self.sidebar,
+            text="Excel Pro Apps",
+            font=("Arial", 14, "bold"),
+            bg="#343a40",
+            fg="#ffffff",
+        ).pack(pady=(20, 10))
+
+        # Botones de la barra lateral
+        self.btn_combinar = tk.Button(
+            self.sidebar,
+            text="Combinar Excel",
+            command=self.mostrar_combinar,
+            bg="#007bff",
+            fg="white",
+            font=("Arial", 10),
+            relief="flat",
+        )
+        self.btn_combinar.pack(fill="x", pady=(10, 5), padx=10)
+
+        self.btn_convertir = tk.Button(
+            self.sidebar,
+            text="Convertir CSV/Excel",
+            command=self.mostrar_convertir,
+            bg="#007bff",
+            fg="white",
+            font=("Arial", 10),
+            relief="flat",
+        )
+        self.btn_convertir.pack(fill="x", pady=5, padx=10)
+
+        self.btn_dividir = tk.Button(
+            self.sidebar,
+            text="Dividir Excel",
+            command=self.mostrar_dividir,
+            bg="#007bff",
+            fg="white",
+            font=("Arial", 10),
+            relief="flat",
+        )
+        self.btn_dividir.pack(fill="x", pady=5, padx=10)
+
+        self.frames = {}
+        self.mostrar_combinar()
+
+    def limpiar_main(self):
+        for widget in self.main_area.winfo_children():
+            widget.destroy()
+
+    def mostrar_combinar(self):
+        self.limpiar_main()
+        importlib.reload(combinar_excel)
+        combinar_excel.crear_interfaz(self.main_area)
+
+    def mostrar_convertir(self):
+        self.limpiar_main()
+        importlib.reload(conversor_excel_csv)
+        conversor_excel_csv.crear_interfaz(self.main_area)
+
+    def mostrar_dividir(self):
+        self.limpiar_main()
+        importlib.reload(divisor_excel)
+        divisor_excel.crear_interfaz(self.main_area)
+
+
+class ReloadHandler(FileSystemEventHandler):
+    def __init__(self, app):
+        self.app = app
+
+    def on_modified(self, event):
+        if event.src_path.endswith(".py"):
+            print(f"Archivo modificado: {event.src_path}")
+            importlib.reload(combinar_excel)
+            importlib.reload(conversor_excel_csv)
+            importlib.reload(divisor_excel)
+            self.app.mostrar_combinar()
+
+
+if __name__ == "__main__":
+    app = AppUnificada()
+
+    # Configurar Watchdog para monitorear cambios
+    observer = Observer()
+    event_handler = ReloadHandler(app)
+    observer.schedule(event_handler, path="./app", recursive=True)
+    observer.start()
+
+    try:
+        app.mainloop()
+    except KeyboardInterrupt:
+        observer.stop()
+    observer.join()

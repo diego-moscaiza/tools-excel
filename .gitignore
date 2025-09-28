@@ -1,0 +1,40 @@
+# Ignorar archivos y carpetas generados por Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignorar entornos virtuales
+venv/
+.env/
+
+# Ignorar archivos de configuración de IDE
+.vscode/
+.idea/
+
+# Ignorar archivos de registro
+*.log
+
+# Ignorar archivos de compilación
+build/
+dist/
+*.egg-info/
+
+# Ignorar archivos específicos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Ignorar archivos temporales
+*.tmp
+*.swp
+*.swo
+
+# Ignorar archivos específicos del proyecto
+app/*/localpycs/
+app/*/xref-*.html
+app/*/warn-*.txt
+app/*/Analysis-*.toc
+app/*/PKG-*.toc
+app/*/PYZ-*.toc
+app/*/EXE-*.toc
+app/*/base_library.zip
