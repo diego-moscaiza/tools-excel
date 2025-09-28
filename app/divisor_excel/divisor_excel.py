@@ -1,3 +1,11 @@
+# Ajustar completamente el archivo para CustomTkinter
+import customtkinter as ctk
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+import pandas as pd
+import os
+
+
 def seleccionar_archivo():
     archivo = filedialog.askopenfilename(
         filetypes=[("Archivos Excel", "*.xlsx")], title="Seleccionar archivo Excel"
@@ -55,125 +63,91 @@ def dividir_archivo():
         messagebox.showerror("Error", f"Ocurrió un problema:\n{str(e)}")
 
 
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
-import pandas as pd
-import os
-
-
 def crear_interfaz(parent):
     global entry_archivo, entry_filas, entry_carpeta, entry_sufijo, progress_bar
     # Limpiar parent
     for w in parent.winfo_children():
         w.destroy()
 
-    # Estilo general
-    parent.configure(bg="#f8f9fa")
-
     # Título
-    tk.Label(
+    ctk.CTkLabel(
         parent,
         text="Divisor de Archivos Excel",
         font=("Arial", 16, "bold"),
-        bg="#f8f9fa",
-        fg="#343a40",
+        text_color="#343a40",
     ).pack(pady=10)
 
     # Contenedor principal para alinear a la izquierda
-    main_frame = tk.Frame(parent, bg="#f8f9fa")
+    main_frame = ctk.CTkFrame(parent)
     main_frame.pack(anchor="w", padx=20, pady=10)
 
     # Archivo Excel
-    tk.Label(
+    ctk.CTkLabel(
         main_frame,
         text="Archivo Excel:",
         font=("Arial", 12),
-        bg="#f8f9fa",
-        fg="#343a40",
+        text_color="#343a40",
     ).grid(row=0, column=0, sticky="w", pady=5)
-    entry_archivo = tk.Entry(main_frame, width=40, font=("Arial", 10))
+    entry_archivo = ctk.CTkEntry(main_frame, width=300)
     entry_archivo.grid(row=0, column=1, padx=3)
-    tk.Button(
+    ctk.CTkButton(
         main_frame,
         text="Seleccionar",
         command=seleccionar_archivo,
-        bg="#007bff",
-        fg="white",
-        font=("Arial", 10),
-        relief="flat",
     ).grid(row=0, column=2, padx=5)
 
     # Carpeta de destino
-    tk.Label(
+    ctk.CTkLabel(
         main_frame,
         text="Carpeta de destino:",
         font=("Arial", 12),
-        bg="#f8f9fa",
-        fg="#343a40",
+        text_color="#343a40",
     ).grid(row=2, column=0, sticky="w", pady=5)
-    entry_carpeta = tk.Entry(main_frame, width=40, font=("Arial", 10))
+    entry_carpeta = ctk.CTkEntry(main_frame, width=300)
     entry_carpeta.grid(row=2, column=1, padx=3)
-    tk.Button(
+    ctk.CTkButton(
         main_frame,
         text="Seleccionar",
         command=seleccionar_carpeta,
-        bg="#007bff",
-        fg="white",
-        font=("Arial", 10),
-        relief="flat",
     ).grid(row=2, column=2, padx=5)
 
     # Filas por archivo
-    tk.Label(
+    ctk.CTkLabel(
         main_frame,
         text="Filas por archivo:",
         font=("Arial", 12),
-        bg="#f8f9fa",
-        fg="#343a40",
+        text_color="#343a40",
     ).grid(row=1, column=0, sticky="w", pady=5)
-    entry_filas = tk.Entry(main_frame, width=40, font=("Arial", 10))
+    entry_filas = ctk.CTkEntry(main_frame, width=300)
     entry_filas.grid(row=1, column=1, padx=3)
 
     # Sufijo personalizado
-    tk.Label(
+    ctk.CTkLabel(
         main_frame,
         text="Sufijo para archivos (opcional):",
         font=("Arial", 12),
-        bg="#f8f9fa",
-        fg="#343a40",
+        text_color="#343a40",
     ).grid(row=3, column=0, sticky="w", pady=5)
-    entry_sufijo = tk.Entry(main_frame, width=40, font=("Arial", 10))
+    entry_sufijo = ctk.CTkEntry(main_frame, width=300)
     entry_sufijo.insert(0, "parte")
     entry_sufijo.grid(row=3, column=1, padx=3)
 
     # Botones
-    frame_botones = tk.Frame(main_frame, bg="#f8f9fa")
+    frame_botones = ctk.CTkFrame(main_frame)
     frame_botones.grid(row=4, column=0, columnspan=3, pady=10, sticky="w")
-    tk.Button(
+    ctk.CTkButton(
         frame_botones,
         text="Dividir",
         command=dividir_archivo,
-        bg="#28a745",
-        fg="white",
-        font=("Arial", 10),
-        width=12,
-        relief="flat",
-    ).pack(side=tk.LEFT, padx=8)
-    tk.Button(
+    ).pack(side=ctk.LEFT, padx=8)
+    ctk.CTkButton(
         frame_botones,
         text="Limpiar",
         command=limpiar_campos,
-        bg="#dc3545",
-        fg="white",
-        font=("Arial", 10),
-        width=10,
-        relief="flat",
-    ).pack(side=tk.LEFT, padx=8)
+    ).pack(side=ctk.LEFT, padx=8)
 
     # Barra de progreso
-    progress_bar = ttk.Progressbar(
-        parent, orient="horizontal", length=400, mode="determinate"
-    )
+    progress_bar = ctk.CTkProgressBar(parent)
     progress_bar.pack(pady=(10, 2))
 
 
