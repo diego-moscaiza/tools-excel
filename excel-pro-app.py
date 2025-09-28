@@ -1,9 +1,9 @@
 # Importaciones principales
 import tkinter as tk
 import importlib
-from watchdog.observers import Observer
-from watchdog.events import FileSystemEventHandler
 from tkinter import messagebox
+import os
+import sys
 
 # Importar los módulos de cada app desde la estructura de paquetes
 from app.combinar_excel import combinar_excel
@@ -12,6 +12,18 @@ from app.divisor_excel import divisor_excel
 
 # Variable global para la versión de la aplicación
 APP_VERSION = "1.0.0"
+
+# Deshabilitar el uso de watchdog en producción
+if getattr(sys, "frozen", False):  # Si está ejecutándose como ejecutable
+    WATCHDOG_ENABLED = False
+else:
+    WATCHDOG_ENABLED = True
+
+if WATCHDOG_ENABLED:
+    from watchdog.observers import Observer
+    from watchdog.events import FileSystemEventHandler
+else:
+    print("Watchdog deshabilitado en producción.")
 
 
 class AppUnificada(tk.Tk):
@@ -108,30 +120,32 @@ class AppUnificada(tk.Tk):
         messagebox.showinfo("Versión", f"Excel Pro Apps - Versión {APP_VERSION}")
 
 
-class ReloadHandler(FileSystemEventHandler):
-    def __init__(self, app):
-        self.app = app
+# Definir ReloadHandler para recargar la interfaz al detectar cambios en los archivos
+if WATCHDOG_ENABLED:
+    class ReloadHandler(FileSystemEventHandler):
+        def __init__(self, app):
+            super().__init__()
+            self.app = app
 
-    def on_modified(self, event):
-        if event.src_path.endswith(".py"):
-            print(f"Archivo modificado: {event.src_path}")
-            importlib.reload(combinar_excel)
-            importlib.reload(conversor_excel_csv)
-            importlib.reload(divisor_excel)
+        def on_modified(self, event):
+            # Recargar la interfaz principal al detectar cambios en los archivos de la carpeta app
+            self.app.limpiar_main()
             self.app.mostrar_combinar()
-
 
 if __name__ == "__main__":
     app = AppUnificada()
 
-    # Configurar Watchdog para monitorear cambios
-    observer = Observer()
-    event_handler = ReloadHandler(app)
-    observer.schedule(event_handler, path="./app", recursive=True)
-    observer.start()
+    if WATCHDOG_ENABLED:
+        # Configurar Watchdog para monitorear cambios
+        observer = Observer()
+        event_handler = ReloadHandler(app)
+        observer.schedule(event_handler, path="./app", recursive=True)
+        observer.start()
 
-    try:
+        try:
+            app.mainloop()
+        except KeyboardInterrupt:
+            observer.stop()
+        observer.join()
+    else:
         app.mainloop()
-    except KeyboardInterrupt:
-        observer.stop()
-    observer.join()
