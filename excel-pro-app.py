@@ -3,17 +3,21 @@ import tkinter as tk
 import importlib
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
+from tkinter import messagebox
 
 # Importar los módulos de cada app desde la estructura de paquetes
 from app.combinar_excel import combinar_excel
 from app.conversor_excel_csv import conversor_excel_csv
 from app.divisor_excel import divisor_excel
 
+# Variable global para la versión de la aplicación
+APP_VERSION = "1.0.0"
+
 
 class AppUnificada(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Excel Pro Apps - Unificada")
+        self.title(f"Excel Pro Apps - {APP_VERSION}")
         self.geometry("900x600")
         self.minsize(800, 500)
         self.configure(bg="#f8f9fa")
@@ -66,6 +70,18 @@ class AppUnificada(tk.Tk):
         )
         self.btn_dividir.pack(fill="x", pady=5, padx=10)
 
+        # Botón para mostrar la versión
+        self.version_button = tk.Button(
+            self.sidebar,
+            text="Versión",
+            command=self.mostrar_version,
+            bg="#007bff",
+            fg="white",
+            font=("Arial", 10),
+            relief="flat",
+        )
+        self.version_button.pack(side="bottom", pady=10)
+
         self.frames = {}
         self.mostrar_combinar()
 
@@ -87,6 +103,9 @@ class AppUnificada(tk.Tk):
         self.limpiar_main()
         importlib.reload(divisor_excel)
         divisor_excel.crear_interfaz(self.main_area)
+
+    def mostrar_version(self):
+        messagebox.showinfo("Versión", f"Excel Pro Apps - Versión {APP_VERSION}")
 
 
 class ReloadHandler(FileSystemEventHandler):
