@@ -102,6 +102,16 @@ def crear_interfaz(parent):
         width=12,
         relief="flat",
     ).pack(side=tk.LEFT, padx=8)
+    # Botón para limpiar los campos
+    tk.Button(
+        container,
+        text="Limpiar campos",
+        command=limpiar_campos,
+        bg="#dc3545",
+        fg="white",
+        font=("Arial", 10),
+        relief="flat",
+    ).pack(anchor="w", pady=10)
 
 
 def select_file():
@@ -187,6 +197,11 @@ def convert_excel_to_csv(file_path, output_folder):
             messagebox.showinfo("Éxito", f"Archivo convertido: {out_file}")
     except Exception as e:
         messagebox.showerror("Error", str(e))
+
+
+def limpiar_campos():
+    entry_path.delete(0, tk.END)
+    entry_output.delete(0, tk.END)
 
 
 # Si se ejecuta como script, mostrar la interfaz clásica
