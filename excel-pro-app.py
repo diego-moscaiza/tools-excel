@@ -4,6 +4,16 @@ from tkinter import messagebox
 from app.combinar_excel import combinar_excel
 from app.conversor_excel_csv import conversor_excel_csv
 from app.divisor_excel import divisor_excel
+import platform
+
+# Configuración de fuentes multiplataforma
+SYSTEM = platform.system()
+if SYSTEM == "Windows":
+    FONT_FAMILY = "Segoe UI"
+elif SYSTEM == "Darwin":  # macOS
+    FONT_FAMILY = "SF Pro Display"
+else:  # Linux y otros
+    FONT_FAMILY = "Ubuntu"
 
 APP_VERSION = "1.1.0"
 
@@ -20,7 +30,9 @@ class AppUnificada(ctk.CTk):
         ctk.set_default_color_theme("blue")
 
         # Barra lateral
-        self.sidebar = ctk.CTkFrame(self, width=200, corner_radius=0)
+        self.sidebar = ctk.CTkFrame(
+            self, width=200, corner_radius=0, fg_color="#031e46"
+        )
         self.sidebar.pack(side="left", fill="y")
 
         self.btn_combinar = ctk.CTkButton(
