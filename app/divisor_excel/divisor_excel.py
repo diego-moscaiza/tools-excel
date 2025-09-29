@@ -1,9 +1,11 @@
-# Ajustar completamente el archivo para CustomTkinter
-import customtkinter as ctk
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
-import pandas as pd
+# --- Refactor para homogeneidad en estructura y diseño ---
 import os
+import pandas as pd
+import tkinter as tk
+import customtkinter as ctk
+from tkinter import filedialog, messagebox
+
+# Funciones de lógica
 
 
 def seleccionar_archivo():
@@ -41,9 +43,9 @@ def dividir_archivo():
             1 if total_filas % filas_por_archivo != 0 else 0
         )
         # Configurar barra de progreso
-        progress_bar["maximum"] = total_archivos
-        progress_bar["value"] = 0
-        root.update_idletasks()
+        progress_bar.set(0)
+        progress_bar.pack()  # Mostrar barra
+        lbl_progress_pct.pack()  # Mostrar etiqueta
         for i in range(total_archivos):
             inicio = i * filas_por_archivo
             fin = inicio + filas_por_archivo
@@ -51,20 +53,41 @@ def dividir_archivo():
             nombre_salida = f"{nombre_base}_{sufijo}_{i+1}.xlsx"
             ruta_salida = os.path.join(carpeta_destino, nombre_salida)
             df_parte.to_excel(ruta_salida, index=False)
-            progress_bar["value"] = i + 1
+            progress_bar.set((i + 1) / total_archivos)
+            lbl_progress_pct.configure(text=f"{(i+1)/total_archivos*100:.2f}%")
             root.update_idletasks()
         # Resetear barra al terminar
-        progress_bar["value"] = 0
+        progress_bar.set(0)
+        progress_bar.pack_forget()  # Ocultar barra
+        lbl_progress_pct.pack_forget()  # Ocultar etiqueta
         messagebox.showinfo(
             "Proceso finalizado",
             f"Se generaron {total_archivos} archivos en:\n{carpeta_destino}",
         )
     except Exception as e:
         messagebox.showerror("Error", f"Ocurrió un problema:\n{str(e)}")
+        progress_bar.set(0)
+        progress_bar.pack_forget()  # Ocultar barra
+        lbl_progress_pct.pack_forget()  # Ocultar etiqueta
+
+
+def limpiar_campos():
+    """Limpia todos los campos de entrada y oculta la barra de progreso."""
+    entry_archivo.delete(0, tk.END)
+    entry_carpeta.delete(0, tk.END)
+    entry_filas.delete(0, tk.END)
+    entry_sufijo.delete(0, tk.END)
+    entry_sufijo.insert(0, "parte")
+    progress_bar.set(0)
+    progress_bar.pack_forget()  # Ocultar barra
+    lbl_progress_pct.pack_forget()  # Ocultar etiqueta
+
+
+# Interfaz de usuario
 
 
 def crear_interfaz(parent):
-    global entry_archivo, entry_filas, entry_carpeta, entry_sufijo, progress_bar
+    global entry_archivo, entry_filas, entry_carpeta, entry_sufijo, progress_bar, lbl_progress_pct
     # Limpiar parent
     for w in parent.winfo_children():
         w.destroy()
@@ -72,100 +95,164 @@ def crear_interfaz(parent):
     # Título
     ctk.CTkLabel(
         parent,
-        text="Divisor de Archivos Excel",
-        font=("Arial", 16, "bold"),
-        text_color="#343a40",
+        text="Divisor de Excel",
+        font=("Arial", 24, "bold"),
+        text_color="#2c3e50",
     ).pack(pady=10)
 
-    # Contenedor principal para alinear a la izquierda
-    main_frame = ctk.CTkFrame(parent)
-    main_frame.pack(anchor="w", padx=20, pady=10)
-
-    # Archivo Excel
     ctk.CTkLabel(
-        main_frame,
-        text="Archivo Excel:",
+        parent,
+        text="Divide un archivo Excel en múltiples partes según el número de filas especificado.",
+        font=("Arial", 14),
+        text_color="#34495e",
+    ).pack(pady=5)
+
+    # Contenedor para alinear a la izquierda
+    frame_left = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=10)
+    frame_left.pack(pady=10, padx=20, anchor="w")
+
+    # Campo para seleccionar archivo
+    ctk.CTkLabel(
+        frame_left,
+        text="Selecciona un archivo Excel:",
         font=("Arial", 12),
-        text_color="#343a40",
-    ).grid(row=0, column=0, sticky="w", pady=5)
-    entry_archivo = ctk.CTkEntry(main_frame, width=300)
-    entry_archivo.grid(row=0, column=1, padx=3)
+        text_color="#424242",
+    ).pack(pady=5, anchor="w")
+
+    entry_archivo = ctk.CTkEntry(
+        frame_left,
+        width=300,
+        fg_color="#ecf0f1",
+        text_color="#2c3e50",
+        corner_radius=0,
+    )
+    entry_archivo.pack(pady=5, anchor="w")
+
     ctk.CTkButton(
-        main_frame,
-        text="Seleccionar",
+        frame_left,
+        text="Seleccionar archivo",
         command=seleccionar_archivo,
-    ).grid(row=0, column=2, padx=5)
+        fg_color="#3498db",
+        hover_color="#2980b9",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(pady=5, anchor="w")
 
-    # Carpeta de destino
+    # Campo para seleccionar carpeta de salida
     ctk.CTkLabel(
-        main_frame,
-        text="Carpeta de destino:",
+        frame_left,
+        text="Selecciona la carpeta de salida:",
         font=("Arial", 12),
-        text_color="#343a40",
-    ).grid(row=2, column=0, sticky="w", pady=5)
-    entry_carpeta = ctk.CTkEntry(main_frame, width=300)
-    entry_carpeta.grid(row=2, column=1, padx=3)
+        text_color="#424242",
+    ).pack(pady=5, anchor="w")
+
+    entry_carpeta = ctk.CTkEntry(
+        frame_left,
+        width=300,
+        fg_color="#ecf0f1",
+        text_color="#2c3e50",
+        corner_radius=0,
+    )
+    entry_carpeta.pack(pady=5, anchor="w")
+
     ctk.CTkButton(
-        main_frame,
-        text="Seleccionar",
+        frame_left,
+        text="Seleccionar carpeta de salida",
         command=seleccionar_carpeta,
-    ).grid(row=2, column=2, padx=5)
+        fg_color="#3498db",
+        hover_color="#2980b9",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(pady=5, anchor="w")
 
-    # Filas por archivo
+    # Campo para ingresar número de filas por archivo
     ctk.CTkLabel(
-        main_frame,
-        text="Filas por archivo:",
+        frame_left,
+        text="Número de filas por archivo:",
         font=("Arial", 12),
-        text_color="#343a40",
-    ).grid(row=1, column=0, sticky="w", pady=5)
-    entry_filas = ctk.CTkEntry(main_frame, width=300)
-    entry_filas.grid(row=1, column=1, padx=3)
+        text_color="#424242",
+    ).pack(pady=5, anchor="w")
+
+    entry_filas = ctk.CTkEntry(
+        frame_left,
+        width=300,
+        fg_color="#ecf0f1",
+        text_color="#2c3e50",
+        corner_radius=0,
+    )
+    entry_filas.pack(pady=5, anchor="w")
 
     # Sufijo personalizado
     ctk.CTkLabel(
-        main_frame,
+        frame_left,
         text="Sufijo para archivos (opcional):",
         font=("Arial", 12),
-        text_color="#343a40",
-    ).grid(row=3, column=0, sticky="w", pady=5)
-    entry_sufijo = ctk.CTkEntry(main_frame, width=300)
-    entry_sufijo.insert(0, "parte")
-    entry_sufijo.grid(row=3, column=1, padx=3)
+        text_color="#424242",
+    ).pack(pady=5, anchor="w")
 
-    # Botones
-    frame_botones = ctk.CTkFrame(main_frame)
-    frame_botones.grid(row=4, column=0, columnspan=3, pady=10, sticky="w")
+    entry_sufijo = ctk.CTkEntry(
+        frame_left,
+        width=300,
+        fg_color="#ecf0f1",
+        text_color="#2c3e50",
+        corner_radius=0,
+    )
+    entry_sufijo.insert(0, "parte")
+    entry_sufijo.pack(pady=5, anchor="w")
+
+    # Botones de acción
+    frame_buttons = ctk.CTkFrame(frame_left, fg_color="transparent", corner_radius=10)
+    frame_buttons.pack(pady=20, anchor="w")
+
     ctk.CTkButton(
-        frame_botones,
-        text="Dividir",
+        frame_buttons,
+        text="Dividir Excel",
         command=dividir_archivo,
-    ).pack(side=ctk.LEFT, padx=8)
+        fg_color="#2ecc71",
+        hover_color="#27ae60",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(side="left", padx=10)
+
     ctk.CTkButton(
-        frame_botones,
-        text="Limpiar",
+        frame_buttons,
+        text="Limpiar Campos",
         command=limpiar_campos,
-    ).pack(side=ctk.LEFT, padx=8)
+        fg_color="#e74c3c",
+        hover_color="#c0392b",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(side="left", padx=10)
 
     # Barra de progreso
-    progress_bar = ctk.CTkProgressBar(parent)
-    progress_bar.pack(pady=(10, 2))
+    progress_bar = ctk.CTkProgressBar(frame_left, corner_radius=10)
+    progress_bar.pack(pady=(10, 2), anchor="w")
+    progress_bar.set(0)  # Inicializar en 0
+    progress_bar.pack_forget()  # Ocultar por defecto
 
-
-def limpiar_campos():
-    entry_archivo.delete(0, tk.END)
-    entry_filas.delete(0, tk.END)
-    entry_carpeta.delete(0, tk.END)
-    entry_sufijo.delete(0, tk.END)
-    entry_sufijo.insert(0, "parte")
+    lbl_progress_pct = ctk.CTkLabel(
+        frame_left,
+        text="",
+        anchor="w",
+        font=("Arial", 10),
+        text_color="#2c3e50",
+    )
+    lbl_progress_pct.pack(anchor="w", padx=20)
+    lbl_progress_pct.pack_forget()  # Ocultar por defecto
 
 
 # Si se ejecuta como script, mostrar la interfaz clásica
 if __name__ == "__main__":
-    root = tk.Tk()
+    root = ctk.CTk()
     root.title("Divisor de Archivos Excel")
-    root.geometry("500x400")
-    root.resizable(False, False)
-    crear_interfaz(root)
-    root.mainloop()
+    root.geometry("800x500")
+    root.minsize(700, 400)
+    root.configure(fg_color="#f5f5f5")  # Configuración del fondo
 
-# Se eliminó la ejecución duplicada de la GUI independiente para evitar conflictos con la app unificada.
+    crear_interfaz(root)
+
+    root.mainloop()
