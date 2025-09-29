@@ -1,230 +1,298 @@
-# --- Refactor para integración en app unificada ---
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
-import pandas as pd
+# --- Refactor para homogeneidad en estructura y diseño ---
 import os
-
-# Ajustar la interfaz de "Combinar Archivos Excel" para reflejar el diseño proporcionado
+import pandas as pd
+import tkinter as tk
 import customtkinter as ctk
-from tkinterdnd2 import TkinterDnD, DND_FILES
+from tkinter import filedialog, messagebox
+
+# Funciones de lógica
 
 
-# Ajustar la inicialización de TkinterDnD para evitar la creación de una ventana separada
-class CombinarExcelApp(ctk.CTkFrame):
-    def __init__(self, parent):
-        super().__init__(parent, corner_radius=10)
+def seleccionar_carpeta_entrada():
+    carpeta = filedialog.askdirectory(
+        title="Seleccionar carpeta con archivos .xlsx (no incluye subcarpetas)"
+    )
+    if carpeta:
+        entry_path.delete(0, tk.END)
+        entry_path.insert(0, carpeta)
+        actualizar_info_archivos(carpeta)
 
-        # Eliminar inicialización de TkinterDnD como ventana independiente
-        self.crear_interfaz()
 
-    def crear_interfaz(self):
-        global entry_carpeta_entrada, entry_carpeta_salida, entry_nombre_salida, var_verificar
-        global lbl_info, progress_bar, lbl_progress_pct
+def seleccionar_carpeta_salida():
+    carpeta = filedialog.askdirectory(title="Seleccionar carpeta de destino")
+    if carpeta:
+        entry_output.delete(0, tk.END)
+        entry_output.insert(0, carpeta)
 
-        # Limpiar área principal
-        for widget in self.winfo_children():
-            widget.destroy()
 
-        # Título
-        ctk.CTkLabel(
-            self,
-            text="Combinar Archivos Excel",
-            font=("Arial", 20, "bold"),
-            text_color="#343a40",
-        ).pack(pady=10)
+def actualizar_info_archivos(carpeta):
+    archivos = [
+        f
+        for f in os.listdir(carpeta)
+        if f.lower().endswith(".xlsx") and not f.startswith("~$")
+    ]
+    messagebox.showinfo(
+        "Archivos detectados",
+        f"Se encontraron {len(archivos)} archivos .xlsx en la carpeta seleccionada.",
+    )
 
-        ctk.CTkLabel(
-            self,
-            text="Une múltiples archivos Excel en uno solo",
-            font=("Arial", 14),
-            text_color="#6c757d",
-        ).pack(pady=5)
 
-        # Carpeta con archivos
-        ctk.CTkLabel(
-            self,
-            text="Carpeta con archivos .xlsx (no incluye subcarpetas):",
-            font=("Arial", 12),
-            text_color="#343a40",
-        ).pack(anchor="w", padx=20, pady=(12, 0))
-        frame_ent = ctk.CTkFrame(self)
-        frame_ent.pack(fill="x", padx=20, pady=6)
-        entry_carpeta_entrada = ctk.CTkEntry(
-            frame_ent,
-            width=300,
-            placeholder_text="Selecciona la carpeta con archivos Excel",
+def concatenar():
+    carpeta_entrada = entry_path.get().strip()
+    carpeta_salida = entry_output.get().strip()
+    nombre_salida = entry_nombre_salida.get().strip() or "Concatenado.xlsx"
+    verificar_columnas = checkbox_verificar_columnas.get()
+
+    if not carpeta_entrada or not os.path.isdir(carpeta_entrada):
+        messagebox.showerror(
+            "Error", "Selecciona una carpeta válida con archivos .xlsx."
         )
-        entry_carpeta_entrada.pack(side="left", padx=(0, 8))
-        ctk.CTkButton(
-            frame_ent,
-            text="Seleccionar",
-            command=self.seleccionar_carpeta_entrada,
-        ).pack(side="left")
+        return
+    if not carpeta_salida or not os.path.isdir(carpeta_salida):
+        messagebox.showerror("Error", "Selecciona una carpeta válida de destino.")
+        return
 
-        lbl_info = ctk.CTkLabel(
-            self,
-            text="Archivos detectados: 0",
-            font=("Arial", 10),
-            text_color="#6c757d",
+    archivos = [
+        os.path.join(carpeta_entrada, f)
+        for f in os.listdir(carpeta_entrada)
+        if f.lower().endswith(".xlsx") and not f.startswith("~$")
+    ]
+    if not archivos:
+        messagebox.showinfo(
+            "Info", "No se encontraron archivos .xlsx en la carpeta seleccionada."
         )
-        lbl_info.pack(anchor="w", padx=20)
+        return
 
-        # Carpeta de destino
-        ctk.CTkLabel(
-            self,
-            text="Carpeta de destino:",
-            font=("Arial", 12),
-            text_color="#343a40",
-        ).pack(anchor="w", padx=20, pady=(12, 0))
-        frame_sal = ctk.CTkFrame(self)
-        frame_sal.pack(fill="x", padx=20, pady=6)
-        entry_carpeta_salida = ctk.CTkEntry(
-            frame_sal, width=300, placeholder_text="Selecciona la carpeta de destino"
-        )
-        entry_carpeta_salida.pack(side="left", padx=(0, 8))
-        ctk.CTkButton(
-            frame_sal,
-            text="Seleccionar",
-            command=self.seleccionar_carpeta_salida,
-        ).pack(side="left")
+    try:
+        # Configurar barra de progreso
+        progress_bar.set(0)
+        progress_bar.pack()
+        lbl_progress_pct.pack()
 
-        # Nombre archivo de salida
-        ctk.CTkLabel(
-            self,
-            text="Nombre archivo de salida (.xlsx):",
-            font=("Arial", 12),
-            text_color="#343a40",
-        ).pack(anchor="w", padx=20, pady=(8, 0))
-        entry_nombre_salida = ctk.CTkEntry(
-            self, width=300, placeholder_text="Concatenado.xlsx"
-        )
-        entry_nombre_salida.pack(anchor="w", padx=20, pady=(4, 6))
+        dfs = []
+        total_archivos = len(archivos)
+        for i, archivo in enumerate(archivos):
+            dfs.append(pd.read_excel(archivo))
+            progress_bar.set((i + 1) / total_archivos * 0.5)
+            lbl_progress_pct.configure(text=f"{(i+1)/total_archivos*50:.2f}%")
+            root.update_idletasks()
 
-        var_verificar = ctk.IntVar(value=1)
-        ctk.CTkCheckBox(
-            self,
-            text="Verificar que todas las columnas coincidan (mismo orden y nombres). Si hay diferencias preguntar.",
-            variable=var_verificar,
-        ).pack(anchor="w", padx=20, pady=(6, 0))
-
-        frame_botones = ctk.CTkFrame(self)
-        frame_botones.pack(pady=12)
-        ctk.CTkButton(
-            frame_botones,
-            text="Concatenar",
-            command=self.concatenar,
-        ).pack(side="left", padx=8)
-        ctk.CTkButton(
-            frame_botones,
-            text="Limpiar",
-            command=self.limpiar_campos,
-        ).pack(side="left", padx=8)
-
-        progress_bar = ctk.CTkProgressBar(self)
-        progress_bar.pack(pady=(6, 2))
-        lbl_progress_pct = ctk.CTkLabel(
-            self,
-            text="",
-            anchor="e",
-            font=("Arial", 10),
-            text_color="#343a40",
-        )
-        lbl_progress_pct.pack(anchor="e", padx=20)
-
-    def archivo_arrastrado(self, event):
-        archivos = event.data.split()
-        messagebox.showinfo("Archivos arrastrados", f"Archivos: {', '.join(archivos)}")
-
-    def seleccionar_archivo(self):
-        path = filedialog.askopenfilename(
-            title="Selecciona un archivo",
-            filetypes=[("Archivos Excel", "*.xlsx")],
-        )
-        if path:
-            messagebox.showinfo("Archivo seleccionado", f"Archivo: {path}")
-
-    def seleccionar_carpeta_entrada(self):
-        carpeta = filedialog.askdirectory(
-            title="Seleccionar carpeta con archivos .xlsx (no incluye subcarpetas)"
-        )
-        if carpeta:
-            entry_carpeta_entrada.delete(0, tk.END)
-            entry_carpeta_entrada.insert(0, carpeta)
-            self.actualizar_info_archivos(carpeta)
-
-    def seleccionar_carpeta_salida(self):
-        carpeta = filedialog.askdirectory(title="Seleccionar carpeta de destino")
-        if carpeta:
-            entry_carpeta_salida.delete(0, tk.END)
-            entry_carpeta_salida.insert(0, carpeta)
-
-    def limpiar_campos(self):
-        entry_carpeta_entrada.delete(0, tk.END)
-        lbl_info.config(text="Archivos detectados: 0")
-        entry_carpeta_salida.delete(0, tk.END)
-        entry_nombre_salida.delete(0, tk.END)
-        entry_nombre_salida.insert(0, "Concatenado.xlsx")
-        var_verificar.set(1)
-        progress_bar["value"] = 0
-        lbl_progress_pct.config(text="")
-
-    def actualizar_info_archivos(self, carpeta):
-        archivos = [
-            f
-            for f in os.listdir(carpeta)
-            if f.lower().endswith(".xlsx") and not f.startswith("~$")
-        ]
-        lbl_info.config(text=f"Archivos detectados: {len(archivos)}")
-
-    def concatenar(self):
-        carpeta_entrada = entry_carpeta_entrada.get().strip()
-        carpeta_salida = entry_carpeta_salida.get().strip()
-        nombre_salida = entry_nombre_salida.get().strip() or "Concatenado.xlsx"
-        verificar_columnas = var_verificar.get() == 1
-
-        if not carpeta_entrada or not os.path.isdir(carpeta_entrada):
-            messagebox.showerror(
-                "Error", "Selecciona una carpeta válida con archivos .xlsx."
+        # Verificar columnas si está activado
+        if verificar_columnas:
+            columnas_coinciden = all(
+                dfs[0].columns.equals(df.columns) for df in dfs[1:]
             )
-            return
-        if not carpeta_salida or not os.path.isdir(carpeta_salida):
-            messagebox.showerror("Error", "Selecciona una carpeta válida de destino.")
-            return
+            if not columnas_coinciden:
+                respuesta = messagebox.askyesno(
+                    "Advertencia",
+                    "Las columnas no coinciden en todos los archivos. ¿Deseas continuar?",
+                )
+                if not respuesta:
+                    progress_bar.set(0)
+                    progress_bar.pack_forget()
+                    lbl_progress_pct.pack_forget()
+                    return
 
-        archivos = [
-            os.path.join(carpeta_entrada, f)
-            for f in os.listdir(carpeta_entrada)
-            if f.lower().endswith(".xlsx") and not f.startswith("~$")
-        ]
-        if not archivos:
-            messagebox.showinfo(
-                "Info", "No se encontraron archivos .xlsx en la carpeta seleccionada."
-            )
-            return
+        progress_bar.set(0.75)
+        lbl_progress_pct.configure(text="75.00%")
+        root.update_idletasks()
 
-        # Corrección de errores en la función concatenar
-        try:
-            dfs = []
-            for archivo in archivos:
-                df = pd.read_excel(archivo)
-                dfs.append(df)
+        resultado = pd.concat(dfs, ignore_index=True)
+        ruta_salida = os.path.join(carpeta_salida, nombre_salida)
+        resultado.to_excel(ruta_salida, index=False)
 
-            resultado = pd.concat(dfs, ignore_index=True)
-            ruta_salida = os.path.join(carpeta_salida, nombre_salida)
-            resultado.to_excel(ruta_salida, index=False)
-            messagebox.showinfo("Éxito", f"Archivos concatenados en: {ruta_salida}")
-        except Exception as e:
-            messagebox.showerror("Error", f"Ocurrió un problema:\n{str(e)}")
+        progress_bar.set(1.0)
+        lbl_progress_pct.configure(text="100.00%")
+        root.update_idletasks()
+
+        # Resetear barra al terminar
+        progress_bar.set(0)
+        progress_bar.pack_forget()
+        lbl_progress_pct.pack_forget()
+
+        messagebox.showinfo("Éxito", f"Archivos concatenados en:\n{ruta_salida}")
+    except Exception as e:
+        messagebox.showerror("Error", f"Ocurrió un problema:\n{str(e)}")
+        progress_bar.set(0)
+        progress_bar.pack_forget()
+        lbl_progress_pct.pack_forget()
+
+
+def limpiar_campos():
+    """Limpia todos los campos de entrada y oculta la barra de progreso."""
+    entry_path.delete(0, tk.END)
+    entry_output.delete(0, tk.END)
+    entry_nombre_salida.delete(0, tk.END)
+    entry_nombre_salida.insert(0, "Concatenado.xlsx")
+    checkbox_verificar_columnas.deselect()
+    progress_bar.set(0)
+    progress_bar.pack_forget()
+    lbl_progress_pct.pack_forget()
+
+
+# Interfaz de usuario
+
+
+def crear_interfaz(parent):
+    global entry_path, entry_output, entry_nombre_salida, checkbox_verificar_columnas
+    global progress_bar, lbl_progress_pct
+    # Limpiar parent
+    for w in parent.winfo_children():
+        w.destroy()
+
+    # Título
+    ctk.CTkLabel(
+        parent,
+        text="Combinar Archivos Excel",
+        font=("Arial", 24, "bold"),
+        text_color="#2c3e50",
+    ).pack(pady=10)
+
+    ctk.CTkLabel(
+        parent,
+        text="Une múltiples archivos Excel en uno solo",
+        font=("Arial", 14),
+        text_color="#34495e",
+    ).pack(pady=5)
+
+    # Contenedor para alinear a la izquierda
+    frame_left = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=10)
+    frame_left.pack(pady=10, padx=20, anchor="w")
+
+    # Campo para seleccionar carpeta de entrada
+    ctk.CTkLabel(
+        frame_left,
+        text="Selecciona la carpeta de entrada:",
+        font=("Arial", 12),
+        text_color="#424242",
+    ).pack(pady=5, anchor="w")
+
+    entry_path = ctk.CTkEntry(
+        frame_left,
+        width=300,
+        fg_color="#ecf0f1",
+        text_color="#2c3e50",
+        corner_radius=0,
+    )
+    entry_path.pack(pady=5, anchor="w")
+
+    ctk.CTkButton(
+        frame_left,
+        text="Seleccionar carpeta",
+        command=seleccionar_carpeta_entrada,
+        fg_color="#3498db",
+        hover_color="#2980b9",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(pady=5, anchor="w")
+
+    # Campo para seleccionar carpeta de salida
+    ctk.CTkLabel(
+        frame_left,
+        text="Selecciona la carpeta de salida:",
+        font=("Arial", 12),
+        text_color="#424242",
+    ).pack(pady=5, anchor="w")
+
+    entry_output = ctk.CTkEntry(
+        frame_left,
+        width=300,
+        fg_color="#ecf0f1",
+        text_color="#2c3e50",
+        corner_radius=0,
+    )
+    entry_output.pack(pady=5, anchor="w")
+
+    ctk.CTkButton(
+        frame_left,
+        text="Seleccionar carpeta de salida",
+        command=seleccionar_carpeta_salida,
+        fg_color="#3498db",
+        hover_color="#2980b9",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(pady=5, anchor="w")
+
+    # Campo para ingresar nombre de archivo de salida
+    ctk.CTkLabel(
+        frame_left,
+        text="Nombre archivo de salida (.xlsx):",
+        font=("Arial", 12),
+        text_color="#424242",
+    ).pack(pady=5, anchor="w")
+
+    entry_nombre_salida = ctk.CTkEntry(
+        frame_left,
+        width=300,
+        fg_color="#ecf0f1",
+        text_color="#2c3e50",
+        corner_radius=0,
+    )
+    entry_nombre_salida.insert(0, "Concatenado.xlsx")
+    entry_nombre_salida.pack(pady=5, anchor="w")
+
+    # Checkbox para verificar columnas
+    checkbox_verificar_columnas = ctk.CTkCheckBox(
+        frame_left,
+        text="Verificar que todas las columnas coincidan (mismo orden y nombres). Si hay diferencias preguntar.",
+        text_color="#424242",
+        font=("Arial", 10),
+    )
+    checkbox_verificar_columnas.pack(pady=5, anchor="w")
+
+    # Botones de acción
+    frame_buttons = ctk.CTkFrame(frame_left, fg_color="transparent", corner_radius=10)
+    frame_buttons.pack(pady=20, anchor="w")
+
+    ctk.CTkButton(
+        frame_buttons,
+        text="Combinar Archivos",
+        command=concatenar,
+        fg_color="#2ecc71",
+        hover_color="#27ae60",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(side="left", padx=10)
+
+    ctk.CTkButton(
+        frame_buttons,
+        text="Limpiar Campos",
+        command=limpiar_campos,
+        fg_color="#e74c3c",
+        hover_color="#c0392b",
+        text_color="white",
+        font=("Arial", 12, "bold"),
+        corner_radius=10,
+    ).pack(side="left", padx=10)
+
+    # Barra de progreso
+    progress_bar = ctk.CTkProgressBar(frame_left, corner_radius=10)
+    progress_bar.pack(pady=(10, 2), anchor="w")
+    progress_bar.set(0)
+    progress_bar.pack_forget()
+
+    lbl_progress_pct = ctk.CTkLabel(
+        frame_left,
+        text="",
+        anchor="w",
+        font=("Arial", 10),
+        text_color="#2c3e50",
+    )
+    lbl_progress_pct.pack(anchor="w", padx=20)
+    lbl_progress_pct.pack_forget()
 
 
 # Si se ejecuta como script, mostrar la interfaz clásica
 if __name__ == "__main__":
     root = ctk.CTk()
-    root.title("Combinar Excel")
+    root.title("Combinar Archivos Excel")
     root.geometry("800x500")
     root.minsize(700, 400)
+    root.configure(fg_color="#f5f5f5")
 
-    app = CombinarExcelApp(root)
-    app.pack(fill="both", expand=True, padx=10, pady=10)
+    crear_interfaz(root)
 
     root.mainloop()
