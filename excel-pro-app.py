@@ -1,7 +1,7 @@
 # Reestructuración del proyecto utilizando CustomTkinter
 import customtkinter as ctk
 from tkinter import messagebox
-from app.combinar_excel.combinar_excel import CombinarExcelApp
+from app.combinar_excel import combinar_excel
 from app.conversor_excel_csv import conversor_excel_csv
 from app.divisor_excel import divisor_excel
 
@@ -47,29 +47,36 @@ class AppUnificada(ctk.CTk):
         self.main_area = ctk.CTkFrame(self, corner_radius=10)
         self.main_area.pack(side="right", fill="both", expand=True, padx=10, pady=10)
 
-        self.frames = {}
+        # Mostrar la primera vista por defecto
         self.mostrar_combinar()
 
     def limpiar_main(self):
+        """Limpia todos los widgets del área principal"""
         for widget in self.main_area.winfo_children():
             widget.destroy()
 
     def mostrar_combinar(self):
+        """Muestra la interfaz de Combinar Excel"""
         self.limpiar_main()
-        combinar_app = CombinarExcelApp(self.main_area)
-        combinar_app.pack(fill="both", expand=True)
-        self.main_area.update()
+        combinar_excel.crear_interfaz(self.main_area)
 
     def mostrar_convertir(self):
+        """Muestra la interfaz de Conversor Excel/CSV"""
         self.limpiar_main()
         conversor_excel_csv.crear_interfaz(self.main_area)
 
     def mostrar_dividir(self):
+        """Muestra la interfaz de Divisor de Excel"""
         self.limpiar_main()
         divisor_excel.crear_interfaz(self.main_area)
 
     def mostrar_version(self):
-        messagebox.showinfo("Versión", "Excel Pro Apps - Versión 1.0.0")
+        """Muestra información de la versión"""
+        messagebox.showinfo(
+            "Versión",
+            f"Excel Pro Apps\nVersión {APP_VERSION}\n\n"
+            "Herramientas para procesamiento de archivos Excel",
+        )
 
 
 if __name__ == "__main__":
