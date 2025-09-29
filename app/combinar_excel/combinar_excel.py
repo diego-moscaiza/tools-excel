@@ -5,6 +5,18 @@ import tkinter as tk
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
 
+
+# Configuración de fuentes multiplataforma
+import platform
+
+SYSTEM = platform.system()
+if SYSTEM == "Windows":
+    FONT_FAMILY = "Segoe UI"
+elif SYSTEM == "Darwin":  # macOS
+    FONT_FAMILY = "SF Pro Display"
+else:  # Linux y otros
+    FONT_FAMILY = "Ubuntu"
+
 # Funciones de lógica
 
 
@@ -144,14 +156,14 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         parent,
         text="Combinar Archivos Excel",
-        font=("Arial", 24, "bold"),
+        font=(FONT_FAMILY, 24, "bold"),
         text_color="#2c3e50",
     ).pack(pady=10)
 
     ctk.CTkLabel(
         parent,
         text="Une múltiples archivos Excel en uno solo",
-        font=("Arial", 14),
+        font=(FONT_FAMILY, 14),
         text_color="#34495e",
     ).pack(pady=5)
 
@@ -163,7 +175,7 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         frame_left,
         text="Selecciona la carpeta de entrada:",
-        font=("Arial", 12),
+        font=(FONT_FAMILY, 12),
         text_color="#424242",
     ).pack(pady=5, anchor="w")
 
@@ -183,7 +195,7 @@ def crear_interfaz(parent):
         fg_color="#3498db",
         hover_color="#2980b9",
         text_color="white",
-        font=("Arial", 12, "bold"),
+        font=(FONT_FAMILY, 12, "bold"),
         corner_radius=10,
     ).pack(pady=5, anchor="w")
 
@@ -191,7 +203,7 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         frame_left,
         text="Selecciona la carpeta de salida:",
-        font=("Arial", 12),
+        font=(FONT_FAMILY, 12),
         text_color="#424242",
     ).pack(pady=5, anchor="w")
 
@@ -211,7 +223,7 @@ def crear_interfaz(parent):
         fg_color="#3498db",
         hover_color="#2980b9",
         text_color="white",
-        font=("Arial", 12, "bold"),
+        font=(FONT_FAMILY, 12, "bold"),
         corner_radius=10,
     ).pack(pady=5, anchor="w")
 
@@ -219,7 +231,7 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         frame_left,
         text="Nombre archivo de salida (.xlsx):",
-        font=("Arial", 12),
+        font=(FONT_FAMILY, 12),
         text_color="#424242",
     ).pack(pady=5, anchor="w")
 
@@ -238,7 +250,7 @@ def crear_interfaz(parent):
         frame_left,
         text="Verificar que todas las columnas coincidan (mismo orden y nombres). Si hay diferencias preguntar.",
         text_color="#424242",
-        font=("Arial", 10),
+        font=(FONT_FAMILY, 12),
     )
     checkbox_verificar_columnas.pack(pady=5, anchor="w")
 
@@ -253,7 +265,7 @@ def crear_interfaz(parent):
         fg_color="#2ecc71",
         hover_color="#27ae60",
         text_color="white",
-        font=("Arial", 12, "bold"),
+        font=(FONT_FAMILY, 12, "bold"),
         corner_radius=10,
     ).pack(side="left", padx=10)
 
@@ -264,7 +276,7 @@ def crear_interfaz(parent):
         fg_color="#e74c3c",
         hover_color="#c0392b",
         text_color="white",
-        font=("Arial", 12, "bold"),
+        font=(FONT_FAMILY, 12, "bold"),
         corner_radius=10,
     ).pack(side="left", padx=10)
 
@@ -278,7 +290,7 @@ def crear_interfaz(parent):
         frame_left,
         text="",
         anchor="w",
-        font=("Arial", 10),
+        font=(FONT_FAMILY, 12),
         text_color="#2c3e50",
     )
     lbl_progress_pct.pack(anchor="w", padx=20)
