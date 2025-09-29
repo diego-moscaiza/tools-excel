@@ -11,7 +11,7 @@ import platform
 
 SYSTEM = platform.system()
 if SYSTEM == "Windows":
-    FONT_FAMILY = "Segoe UI"
+    FONT_FAMILY = "Arial"
 elif SYSTEM == "Darwin":  # macOS
     FONT_FAMILY = "SF Pro Display"
 else:  # Linux y otros
@@ -156,16 +156,16 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         parent,
         text="Combinar Archivos Excel",
-        font=(FONT_FAMILY, 24, "bold"),
-        text_color="#2c3e50",
-    ).pack(pady=10)
+        font=(FONT_FAMILY, 28, "bold"),
+        text_color="#1976d2",
+    ).pack(pady=(18, 2))
 
     ctk.CTkLabel(
         parent,
         text="Une múltiples archivos Excel en uno solo",
-        font=(FONT_FAMILY, 14),
-        text_color="#34495e",
-    ).pack(pady=5)
+        font=(FONT_FAMILY, 16),
+        text_color="#5c6b7a",
+    ).pack(pady=(0, 12))
 
     # Contenedor para alinear a la izquierda
     frame_left = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=10)
@@ -175,9 +175,9 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         frame_left,
         text="Selecciona la carpeta de entrada:",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_path = ctk.CTkEntry(
         frame_left,
@@ -192,20 +192,20 @@ def crear_interfaz(parent):
         frame_left,
         text="Seleccionar carpeta",
         command=seleccionar_carpeta_entrada,
-        fg_color="#3498db",
-        hover_color="#2980b9",
+        fg_color="#1976d2",
+        hover_color="#115293",
         text_color="white",
         font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
-    ).pack(pady=5, anchor="w")
+        corner_radius=8,
+    ).pack(pady=(0, 8), anchor="w")
 
     # Campo para seleccionar carpeta de salida
     ctk.CTkLabel(
         frame_left,
         text="Selecciona la carpeta de salida:",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_output = ctk.CTkEntry(
         frame_left,
@@ -220,20 +220,20 @@ def crear_interfaz(parent):
         frame_left,
         text="Seleccionar carpeta de salida",
         command=seleccionar_carpeta_salida,
-        fg_color="#3498db",
-        hover_color="#2980b9",
+        fg_color="#1976d2",
+        hover_color="#115293",
         text_color="white",
         font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
-    ).pack(pady=5, anchor="w")
+        corner_radius=8,
+    ).pack(pady=(0, 8), anchor="w")
 
     # Campo para ingresar nombre de archivo de salida
     ctk.CTkLabel(
         frame_left,
         text="Nombre archivo de salida (.xlsx):",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_nombre_salida = ctk.CTkEntry(
         frame_left,
@@ -249,7 +249,7 @@ def crear_interfaz(parent):
     checkbox_verificar_columnas = ctk.CTkCheckBox(
         frame_left,
         text="Verificar que todas las columnas coincidan (mismo orden y nombres). Si hay diferencias preguntar.",
-        text_color="#424242",
+        text_color="#444",
         font=(FONT_FAMILY, 12),
     )
     checkbox_verificar_columnas.pack(pady=5, anchor="w")
@@ -262,22 +262,22 @@ def crear_interfaz(parent):
         frame_buttons,
         text="Combinar Archivos",
         command=concatenar,
-        fg_color="#2ecc71",
-        hover_color="#27ae60",
+        fg_color="#388e3c",
+        hover_color="#256029",
         text_color="white",
-        font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
+        font=(FONT_FAMILY, 13, "bold"),
+        corner_radius=8,
     ).pack(side="left", padx=10)
 
     ctk.CTkButton(
         frame_buttons,
         text="Limpiar Campos",
         command=limpiar_campos,
-        fg_color="#e74c3c",
-        hover_color="#c0392b",
+        fg_color="#c62828",
+        hover_color="#8e0000",
         text_color="white",
-        font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
+        font=(FONT_FAMILY, 13, "bold"),
+        corner_radius=8,
     ).pack(side="left", padx=10)
 
     # Barra de progreso
@@ -291,7 +291,7 @@ def crear_interfaz(parent):
         text="",
         anchor="w",
         font=(FONT_FAMILY, 12),
-        text_color="#2c3e50",
+        text_color="#1976d2",
     )
     lbl_progress_pct.pack(anchor="w", padx=20)
     lbl_progress_pct.pack_forget()

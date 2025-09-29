@@ -10,7 +10,7 @@ import platform
 
 SYSTEM = platform.system()
 if SYSTEM == "Windows":
-    FONT_FAMILY = "Segoe UI"
+    FONT_FAMILY = "Arial"
 elif SYSTEM == "Darwin":  # macOS
     FONT_FAMILY = "SF Pro Display"
 else:  # Linux y otros
@@ -107,16 +107,16 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         parent,
         text="Divisor de Excel",
-        font=(FONT_FAMILY, 24, "bold"),
-        text_color="#2c3e50",
-    ).pack(pady=10)
+        font=(FONT_FAMILY, 28, "bold"),
+        text_color="#1976d2",
+    ).pack(pady=(18, 2))
 
     ctk.CTkLabel(
         parent,
         text="Divide un archivo Excel en múltiples partes según el número de filas especificado.",
-        font=(FONT_FAMILY, 14),
-        text_color="#34495e",
-    ).pack(pady=5)
+        font=(FONT_FAMILY, 16),
+        text_color="#5c6b7a",
+    ).pack(pady=(0, 12))
 
     # Contenedor para alinear a la izquierda
     frame_left = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=10)
@@ -126,9 +126,9 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         frame_left,
         text="Selecciona un archivo Excel:",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_archivo = ctk.CTkEntry(
         frame_left,
@@ -143,20 +143,20 @@ def crear_interfaz(parent):
         frame_left,
         text="Seleccionar archivo",
         command=seleccionar_archivo,
-        fg_color="#3498db",
-        hover_color="#2980b9",
+        fg_color="#1976d2",
+        hover_color="#115293",
         text_color="white",
         font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
-    ).pack(pady=5, anchor="w")
+        corner_radius=8,
+    ).pack(pady=(0, 8), anchor="w")
 
     # Campo para seleccionar carpeta de salida
     ctk.CTkLabel(
         frame_left,
         text="Selecciona la carpeta de salida:",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_carpeta = ctk.CTkEntry(
         frame_left,
@@ -171,20 +171,20 @@ def crear_interfaz(parent):
         frame_left,
         text="Seleccionar carpeta de salida",
         command=seleccionar_carpeta,
-        fg_color="#3498db",
-        hover_color="#2980b9",
+        fg_color="#1976d2",
+        hover_color="#115293",
         text_color="white",
         font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
-    ).pack(pady=5, anchor="w")
+        corner_radius=8,
+    ).pack(pady=(0, 8), anchor="w")
 
     # Campo para ingresar número de filas por archivo
     ctk.CTkLabel(
         frame_left,
         text="Número de filas por archivo:",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_filas = ctk.CTkEntry(
         frame_left,
@@ -199,9 +199,9 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         frame_left,
         text="Sufijo para archivos (opcional):",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_sufijo = ctk.CTkEntry(
         frame_left,
@@ -221,22 +221,22 @@ def crear_interfaz(parent):
         frame_buttons,
         text="Dividir Excel",
         command=dividir_archivo,
-        fg_color="#2ecc71",
-        hover_color="#27ae60",
+        fg_color="#388e3c",
+        hover_color="#256029",
         text_color="white",
-        font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
+        font=(FONT_FAMILY, 13, "bold"),
+        corner_radius=8,
     ).pack(side="left", padx=10)
 
     ctk.CTkButton(
         frame_buttons,
         text="Limpiar Campos",
         command=limpiar_campos,
-        fg_color="#e74c3c",
-        hover_color="#c0392b",
+        fg_color="#c62828",
+        hover_color="#8e0000",
         text_color="white",
-        font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
+        font=(FONT_FAMILY, 13, "bold"),
+        corner_radius=8,
     ).pack(side="left", padx=10)
 
     # Barra de progreso
@@ -250,7 +250,7 @@ def crear_interfaz(parent):
         text="",
         anchor="w",
         font=(FONT_FAMILY, 12),
-        text_color="#2c3e50",
+        text_color="#1976d2",
     )
     lbl_progress_pct.pack(anchor="w", padx=20)
     lbl_progress_pct.pack_forget()  # Ocultar por defecto

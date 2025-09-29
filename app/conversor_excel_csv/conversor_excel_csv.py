@@ -10,13 +10,25 @@ import platform
 
 SYSTEM = platform.system()
 if SYSTEM == "Windows":
-    FONT_FAMILY = "Segoe UI"
+    FONT_FAMILY = "Arial"
 elif SYSTEM == "Darwin":  # macOS
     FONT_FAMILY = "SF Pro Display"
 else:  # Linux y otros
     FONT_FAMILY = "Ubuntu"
 
 # Funciones de lógica
+
+
+def limpiar_campos():
+    """Limpia los campos de entrada y oculta la barra de progreso."""
+    try:
+        entry_path.delete(0, tk.END)
+        entry_output.delete(0, tk.END)
+        progress_bar.set(0)
+        progress_bar.pack_forget()
+        lbl_progress_pct.pack_forget()
+    except Exception:
+        pass
 
 
 def seleccionar_archivo():
@@ -103,16 +115,16 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         parent,
         text="Conversor CSV ↔ Excel",
-        font=(FONT_FAMILY, 24, "bold"),
-        text_color="#2c3e50",
-    ).pack(pady=10)
+        font=(FONT_FAMILY, 28, "bold"),
+        text_color="#1976d2",
+    ).pack(pady=(18, 2))
 
     ctk.CTkLabel(
         parent,
         text="Convierte fácilmente entre formatos CSV y Excel. Rápido, seguro y sin límites de tamaño.",
-        font=(FONT_FAMILY, 14),
-        text_color="#34495e",
-    ).pack(pady=5)
+        font=(FONT_FAMILY, 16),
+        text_color="#5c6b7a",
+    ).pack(pady=(0, 12))
 
     # Contenedor para alinear a la izquierda
     frame_left = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=10)
@@ -122,9 +134,9 @@ def crear_interfaz(parent):
     ctk.CTkLabel(
         frame_left,
         text="Selecciona un archivo o carpeta:",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_path = ctk.CTkEntry(
         frame_left,
@@ -135,24 +147,39 @@ def crear_interfaz(parent):
     )
     entry_path.pack(pady=5, anchor="w")
 
+    # Botones para seleccionar archivo o carpeta, uno al lado del otro
+    frame_select = ctk.CTkFrame(frame_left, fg_color="transparent", corner_radius=10)
+    frame_select.pack(pady=(0, 8), anchor="w")
     ctk.CTkButton(
-        frame_left,
-        text="Seleccionar archivo/carpeta",
+        frame_select,
+        text="Seleccionar archivo",
         command=seleccionar_archivo,
-        fg_color="#3498db",
-        hover_color="#2980b9",
+        fg_color="#1976d2",
+        hover_color="#115293",
         text_color="white",
         font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
-    ).pack(pady=5, anchor="w")
+        corner_radius=8,
+        width=140,
+    ).pack(side="left", padx=5)
+    ctk.CTkButton(
+        frame_select,
+        text="Seleccionar carpeta",
+        command=seleccionar_carpeta,
+        fg_color="#1976d2",
+        hover_color="#115293",
+        text_color="white",
+        font=(FONT_FAMILY, 12, "bold"),
+        corner_radius=8,
+        width=140,
+    ).pack(side="left", padx=5)
 
     # Campo para seleccionar carpeta de salida
     ctk.CTkLabel(
         frame_left,
         text="Selecciona la carpeta de salida:",
-        font=(FONT_FAMILY, 12),
-        text_color="#424242",
-    ).pack(pady=5, anchor="w")
+        font=(FONT_FAMILY, 12, "bold"),
+        text_color="#222",
+    ).pack(pady=(0, 2), anchor="w")
 
     entry_output = ctk.CTkEntry(
         frame_left,
@@ -167,12 +194,12 @@ def crear_interfaz(parent):
         frame_left,
         text="Seleccionar carpeta de salida",
         command=seleccionar_carpeta_salida,
-        fg_color="#3498db",
-        hover_color="#2980b9",
+        fg_color="#1976d2",
+        hover_color="#115293",
         text_color="white",
         font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
-    ).pack(pady=5, anchor="w")
+        corner_radius=8,
+    ).pack(pady=(0, 8), anchor="w")
 
     # Botones de conversión
     frame_buttons = ctk.CTkFrame(frame_left, fg_color="transparent", corner_radius=10)
@@ -181,22 +208,33 @@ def crear_interfaz(parent):
         frame_buttons,
         text="CSV → Excel",
         command=lambda: convertir_csv_a_excel(entry_path.get(), entry_output.get()),
-        fg_color="#2ecc71",
-        hover_color="#27ae60",
+        fg_color="#388e3c",
+        hover_color="#256029",
         text_color="white",
-        font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
+        font=(FONT_FAMILY, 13, "bold"),
+        corner_radius=8,
     ).pack(side="left", padx=10)
     ctk.CTkButton(
         frame_buttons,
         text="Excel → CSV",
         command=lambda: convertir_excel_a_csv(entry_path.get(), entry_output.get()),
-        fg_color="#e74c3c",
-        hover_color="#c0392b",
+        fg_color="#c62828",
+        hover_color="#8e0000",
+        text_color="white",
+        font=(FONT_FAMILY, 13, "bold"),
+        corner_radius=8,
+    ).pack(side="left", padx=10)
+
+    ctk.CTkButton(
+        frame_left,
+        text="Limpiar Campos",
+        command=limpiar_campos,
+        fg_color="#1976d2",
+        hover_color="#115293",
         text_color="white",
         font=(FONT_FAMILY, 12, "bold"),
-        corner_radius=10,
-    ).pack(side="left", padx=10)
+        corner_radius=8,
+    ).pack(pady=(0, 8), anchor="w")
 
     # Barra de progreso
     progress_bar = ctk.CTkProgressBar(frame_left, corner_radius=10)
@@ -209,7 +247,7 @@ def crear_interfaz(parent):
         text="",
         anchor="w",
         font=(FONT_FAMILY, 12),
-        text_color="#2c3e50",
+        text_color="#1976d2",
     )
     lbl_progress_pct.pack(anchor="w", padx=20)
     lbl_progress_pct.pack_forget()  # Ocultar por defecto

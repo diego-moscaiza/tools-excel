@@ -9,7 +9,7 @@ import platform
 # Configuración de fuentes multiplataforma
 SYSTEM = platform.system()
 if SYSTEM == "Windows":
-    FONT_FAMILY = "Segoe UI"
+    FONT_FAMILY = "Arial"
 elif SYSTEM == "Darwin":  # macOS
     FONT_FAMILY = "SF Pro Display"
 else:  # Linux y otros
@@ -36,22 +36,34 @@ class AppUnificada(ctk.CTk):
         self.sidebar.pack(side="left", fill="y")
 
         self.btn_combinar = ctk.CTkButton(
-            self.sidebar, text="Combinar Excel", command=self.mostrar_combinar
+            self.sidebar,
+            text="Combinar Excel",
+            font=(FONT_FAMILY, 14, "bold"),
+            command=self.mostrar_combinar,
         )
         self.btn_combinar.pack(pady=10, padx=10, fill="x")
 
         self.btn_convertir = ctk.CTkButton(
-            self.sidebar, text="Convertir CSV/Excel", command=self.mostrar_convertir
+            self.sidebar,
+            text="Convertir CSV/Excel",
+            font=(FONT_FAMILY, 14, "bold"),
+            command=self.mostrar_convertir,
         )
         self.btn_convertir.pack(pady=10, padx=10, fill="x")
 
         self.btn_dividir = ctk.CTkButton(
-            self.sidebar, text="Dividir Excel", command=self.mostrar_dividir
+            self.sidebar,
+            text="Dividir Excel",
+            font=(FONT_FAMILY, 14, "bold"),
+            command=self.mostrar_dividir,
         )
         self.btn_dividir.pack(pady=10, padx=10, fill="x")
 
         self.btn_version = ctk.CTkButton(
-            self.sidebar, text="Versión", command=self.mostrar_version
+            self.sidebar,
+            text="Versión",
+            font=(FONT_FAMILY, 14, "bold"),
+            command=self.mostrar_version,
         )
         self.btn_version.pack(side="bottom", pady=10, padx=10, fill="x")
 
